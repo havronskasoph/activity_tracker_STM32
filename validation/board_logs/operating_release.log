@@ -1,0 +1,160 @@
+   2.06  # at> AT
+   2.06  # at< OK..
+   2.09  # at> AT+BLE_NAME=Spokiy
+   2.09  # at< OK..
+   2.26  # at> AT+BLE_INIT=1
+   2.26  # at< OK..
+   2.59  # at> AT+BLE_IO_CAPA=3
+   2.59  # at< OK..
+   2.78  # at> AT+BLE_SET_AUTHEN_REQ=1,0,2,1,0
+   2.78  # at< OK..
+   2.97  # at> AT+BLE_SVC=3,2,0xaabb,10
+   2.97  # at< OK..
+   3.17  # at> AT+BLE_CHAR_ADD=3,1,2,0x3344,20,0x12,0x24,0
+   3.17  # at< OK..
+   3.34  # at> AT+BLE_ADV=1
+   3.35  # at< OK..
+   3.35  Start
+   3.36  WHO_AM_I = 0x6B (expected 0x6B)
+   3.39  # steps=ok
+   3.40  # fs=27 Hz window=55 x 6 hop=27 lpf=12 Hz units=g,dps
+   3.40  # model=ok classes=5
+   3.40  # out=USART1 (ST-Link VCP)
+   3.41  # calib: settle=300 ms search=30000 ms still=55 samples
+   3.41  # ble=ok step=0 soft=0x00
+   5.70  # calib=ok ms=2294 tilt=79.814 deg gbias=0.339,-0.293,-0.034
+   5.71  # pred t=5736 class=Stationary p=0.782
+   5.77  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e37383220353733360a
+   5.77  # at< OK..
+   6.68  # pred t=6713 class=Stationary p=0.835
+   6.74  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e38333520363731330a
+   6.74  # at< OK..
+   7.66  # pred t=7697 class=Stationary p=0.835
+   7.72  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e38333520373639370a
+   7.72  # at< OK..
+   8.38  # rate=27.000 Hz windows=3 missed=3
+   8.63  # pred t=8680 class=Stationary p=0.835
+   8.70  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e38333520383638300a
+   8.70  # at< OK..
+   9.61  # pred t=9663 class=Stationary p=0.835
+   9.67  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e38333520393636330a
+   9.68  # at< OK..
+  10.59  # pred t=10646 class=Stationary p=0.835
+  10.59  # steps S 0
+  10.63  # at> AT+BLE_NOTIF_VAL=3,1,0x5320300a
+  10.64  # at< OK..
+  11.57  # pred t=11629 class=Stationary p=0.835
+  11.63  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031313632390a
+  11.63  # at< OK..
+  12.54  # pred t=12613 class=Stationary p=0.835
+  12.61  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031323631330a
+  12.61  # at< OK..
+  13.35  # rate=26.600 Hz windows=8 missed=7
+  13.52  # pred t=13596 class=Stationary p=0.835
+  13.59  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031333539360a
+  13.59  # at< OK..
+  14.50  # pred t=14579 class=Stationary p=0.836
+  14.56  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362031343537390a
+  14.56  # at< OK..
+  15.48  # pred t=15563 class=Stationary p=0.836
+  15.54  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362031353536330a
+  15.54  # at< OK..
+  16.45  # pred t=16546 class=Stationary p=0.835
+  16.52  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031363534360a
+  16.52  # at< OK..
+  17.43  # pred t=17529 class=Stationary p=0.836
+  17.50  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362031373532390a
+  17.50  # at< OK..
+  18.32  # rate=26.400 Hz windows=13 missed=12
+  18.41  # pred t=18513 class=Stationary p=0.835
+  18.47  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031383531330a
+  18.47  # at< OK..
+  19.39  # pred t=19496 class=Stationary p=0.835
+  19.45  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352031393439360a
+  19.45  # at< OK..
+  20.36  # pred t=20479 class=Stationary p=0.835
+  20.43  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032303437390a
+  20.43  # at< OK..
+  21.34  # pred t=21463 class=Stationary p=0.835
+  21.34  # steps S 0
+  21.39  # at> AT+BLE_NOTIF_VAL=3,1,0x5320300a
+  21.39  # at< OK..
+  22.32  # pred t=22446 class=Stationary p=0.835
+  22.38  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032323434360a
+  22.38  # at< OK..
+  23.30  # pred t=23429 class=Stationary p=0.835
+  23.36  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032333432390a
+  23.36  # at< OK..
+  23.37  # rate=26.383 Hz windows=19 missed=16
+  24.27  # pred t=24413 class=Stationary p=0.835
+  24.34  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032343431330a
+  24.34  # at< OK..
+  25.25  # pred t=25396 class=Stationary p=0.835
+  25.32  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032353339360a
+  25.32  # at< OK..
+  26.23  # pred t=26379 class=Stationary p=0.835
+  26.29  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032363337390a
+  26.29  # at< OK..
+  27.21  # pred t=27363 class=Stationary p=0.835
+  27.27  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032373336330a
+  27.27  # at< OK..
+  28.18  # pred t=28346 class=Stationary p=0.835
+  28.25  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352032383334360a
+  28.25  # at< OK..
+  28.34  # rate=26.600 Hz windows=24 missed=22
+  29.16  # pred t=29329 class=Stationary p=0.836
+  29.23  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362032393332390a
+  29.23  # at< OK..
+  30.14  # pred t=30313 class=Stationary p=0.836
+  30.20  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362033303331330a
+  30.20  # at< OK..
+  31.11  # pred t=31296 class=Stationary p=0.836
+  31.18  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362033313239360a
+  31.18  # at< OK..
+  32.09  # pred t=32279 class=Stationary p=0.835
+  32.10  # steps S 0
+  32.14  # at> AT+BLE_NOTIF_VAL=3,1,0x5320300a
+  32.14  # at< OK..
+  33.07  # pred t=33263 class=Stationary p=0.835
+  33.13  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352033333236330a
+  33.14  # at< OK..
+  33.31  # rate=26.600 Hz windows=29 missed=26
+  34.05  # pred t=34246 class=Stationary p=0.835
+  34.11  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352033343234360a
+  34.11  # at< OK..
+  35.02  # pred t=35229 class=Stationary p=0.835
+  35.09  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352033353232390a
+  35.09  # at< OK..
+  36.00  # pred t=36213 class=Stationary p=0.835
+  36.07  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352033363231330a
+  36.07  # at< OK..
+  36.98  # pred t=37196 class=Stationary p=0.835
+  37.04  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352033373139360a
+  37.05  # at< OK..
+  37.96  # pred t=38180 class=Stationary p=0.836
+  38.02  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362033383138300a
+  38.02  # at< OK..
+  38.28  # rate=26.600 Hz windows=34 missed=31
+  38.93  # pred t=39163 class=Stationary p=0.836
+  39.00  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362033393136330a
+  39.00  # at< OK..
+  39.91  # pred t=40146 class=Stationary p=0.835
+  39.98  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352034303134360a
+  39.98  # at< OK..
+  40.89  # pred t=41130 class=Stationary p=0.835
+  40.95  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352034313133300a
+  40.96  # at< OK..
+  41.87  # pred t=42113 class=Stationary p=0.835
+  41.93  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352034323131330a
+  41.93  # at< OK..
+  42.84  # pred t=43096 class=Stationary p=0.836
+  42.85  # steps S 0
+  42.89  # at> AT+BLE_NOTIF_VAL=3,1,0x5320300a
+  42.89  # at< OK..
+  43.25  # rate=26.600 Hz windows=39 missed=35
+  43.82  # pred t=44080 class=Stationary p=0.836
+  43.89  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833362034343038300a
+  43.89  # at< OK..
+  44.80  # pred t=45063 class=Stationary p=0.835
+  44.86  # at> AT+BLE_NOTIF_VAL=3,1,0x3120302e3833352034353036330a
+  44.87  # at< OK..

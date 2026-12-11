@@ -86,6 +86,27 @@ def parse(text: str) -> dict:
             "window_seconds": C.BOARD["window_samples"] / actual,
             "status_lines": len(rates),
         }
+    m = re.search(r"# calib=ok ms=(\d+) tilt=(-?[\d.]+) deg "
+                  r"gbias=(-?[\d.]+),(-?[\d.]+),(-?[\d.]+)", text)
+    if m:
+        res["calibration"] = {
+            "status": "ok",
+            "ms": int(m.group(1)),
+            "tilt_deg": float(m.group(2)),
+            "gyro_bias_dps": [float(m.group(i)) for i in (3, 4, 5)],
+        }
+    elif re.search(r"# calib=timeout", text):
+        # Нерухомого вікна не знайшлося: поправки немає, і це треба бачити в
+        # результатах, а не лише в логу.
+        res["calibration"] = {"status": "timeout"}
+
+    m = re.search(r"# steps=(ok|fail)", text)
+    if m:
+        totals = [int(v) for v in re.findall(r"# steps S (\d+)", text)]
+        res["pedometer"] = {"enabled": m.group(1) == "ok",
+                            "lines": len(totals),
+                            "last_total": totals[-1] if totals else None}
+
     preds = re.findall(r"# pred t=(\d+) class=(\w+) p=([\d.]+)", text)
     if preds:
         t = np.array([int(p[0]) for p in preds])
@@ -160,6 +181,18 @@ def split_results(data: dict) -> dict[str, dict]:
         v["passed"] = v["ratio"] >= C.CRITERIA["board_argmax_match"]
         v["status"] = "ok"
         files["board_vectors.json"] = v
+    if "calibration" in data:
+        c = dict(data["calibration"])
+        c["criterion"] = "калібрування завершилося нерухомим вікном"
+        c["passed"] = c.get("status") == "ok"
+        c["status"] = "ok"
+        files["board_calibration.json"] = c
+    if "pedometer" in data:
+        p = dict(data["pedometer"])
+        p["criterion"] = "крокомір увімкнувся і віддає рядки"
+        p["passed"] = bool(p.get("enabled")) and p.get("lines", 0) > 0
+        p["status"] = "ok"
+        files["board_pedometer.json"] = p
     if "live" in data:
         l = dict(data["live"])
         l["criterion"] = "модель видає клас у реальному часі"

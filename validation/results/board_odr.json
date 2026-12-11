@@ -1,0 +1,12 @@
+{
+ "processed_hz": 26.552100000000003,
+ "dropped_per_s": 0.92,
+ "actual_hz": 27.472100000000005,
+ "nominal_hz": 27.45,
+ "deviation_pct": 0.08051001821496317,
+ "window_seconds": 2.0020311516047187,
+ "status_lines": 11,
+ "criterion": "27.45 Гц ± 2 %",
+ "passed": true,
+ "status": "ok"
+}

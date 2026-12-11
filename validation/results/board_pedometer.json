@@ -1,0 +1,8 @@
+{
+ "enabled": true,
+ "lines": 5,
+ "last_total": 0,
+ "criterion": "крокомір увімкнувся і віддає рядки",
+ "passed": true,
+ "status": "ok"
+}

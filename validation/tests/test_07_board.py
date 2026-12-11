@@ -55,3 +55,18 @@ def test_actual_odr_within_tolerance():
         f'фактичний ODR {d["actual_hz"]:.1f} Гц проти номіналу {d["nominal_hz"]:g} Гц '
         f'({d["deviation_pct"]:+.1f} %); вікно триває {d["window_seconds"]:.2f} с '
         f'замість 2.00 с — модель бачить стиснуту в часі динаміку')
+
+
+def test_calibration_completed_on_board():
+    """Калібрування орієнтації знайшло нерухоме вікно і дало поправку."""
+    d = _load("board_calibration.json")
+    assert d["passed"], "калібрування не завершилося: нерухомого вікна не знайшлося"
+    # 0.33 с відкидання + 55 відліків вікна при 27.45 Гц ~ 2.3 с.
+    assert 2000 <= d["ms"] <= 2600, f'калібрування тривало {d["ms"]} мс замість ~2300'
+
+
+def test_pedometer_reports_steps():
+    """Крокомір ISM330DHCX увімкнувся і віддає рядки в ефір."""
+    d = _load("board_pedometer.json")
+    assert d["enabled"], "# steps=fail — крокомір не ввімкнувся"
+    assert d["lines"] > 0, "жодного рядка 'S <кроки>' за час прогону"

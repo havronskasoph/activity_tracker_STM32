@@ -1,0 +1,12 @@
+{
+ "count": 56,
+ "classes": {
+  "Stationary": 56
+ },
+ "p_min": 0.46,
+ "p_max": 0.836,
+ "period_ms_median": 983.0,
+ "criterion": "модель видає клас у реальному часі",
+ "passed": true,
+ "status": "ok"
+}

@@ -1,4 +1,53 @@
 {
-  "status": "skipped",
-  "reason": "плата не підключена і немає board_logs/selftest_release.log"
+ "source": "board_logs/selftest_release.log",
+ "lines": 212,
+ "vectors": {
+  "matched": 50,
+  "total": 50,
+  "ratio": 1.0
+ },
+ "inference": {
+  "cycles_min": 1129463,
+  "cycles_avg": 1187814,
+  "cycles_max": 1295336,
+  "clock_hz": 160000000,
+  "ms_min": 7.05914375,
+  "ms_avg": 7.4238375,
+  "ms_max": 8.09585
+ },
+ "odr": {
+  "processed_hz": 26.552100000000003,
+  "dropped_per_s": 0.92,
+  "actual_hz": 27.472100000000005,
+  "nominal_hz": 27.45,
+  "deviation_pct": 0.08051001821496317,
+  "window_seconds": 2.0020311516047187,
+  "status_lines": 11
+ },
+ "calibration": {
+  "status": "ok",
+  "ms": 2294,
+  "tilt_deg": 79.781,
+  "gyro_bias_dps": [
+   0.348,
+   -0.288,
+   -0.035
+  ]
+ },
+ "pedometer": {
+  "enabled": true,
+  "lines": 5,
+  "last_total": 0
+ },
+ "live": {
+  "count": 56,
+  "classes": {
+   "Stationary": 56
+  },
+  "p_min": 0.46,
+  "p_max": 0.836,
+  "period_ms_median": 983.0
+ },
+ "status": "ok",
+ "build": "Release (-Os)"
 }

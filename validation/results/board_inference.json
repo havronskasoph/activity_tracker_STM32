@@ -1,0 +1,15 @@
+{
+ "cycles_min": 1129463,
+ "cycles_avg": 1187814,
+ "cycles_max": 1295336,
+ "clock_hz": 160000000,
+ "ms_min": 7.05914375,
+ "ms_avg": 7.4238375,
+ "ms_max": 8.09585,
+ "hop_budget_ms": 983.6065573770492,
+ "budget_used_frac": 0.007547568125,
+ "criterion": "істотно менше кроку вікна",
+ "passed": true,
+ "build": "Release (-Os)",
+ "status": "ok"
+}

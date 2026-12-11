@@ -95,7 +95,19 @@ Connecting the laptop for the first time:
 the protection, connect an unpaired phone with a BLE scanner: it must not
 receive predictions without pairing first.
 
-**Not yet verified on hardware.**
+**Verified on hardware on 11 December 2026, in part.** The module accepted both
+security commands and the encrypted characteristic:
+
+```
+# at> AT+BLE_IO_CAPA=3                                 -> OK
+# at> AT+BLE_SET_AUTHEN_REQ=1,0,2,1,0                  -> OK
+# at> AT+BLE_CHAR_ADD=3,1,2,0x3344,20,0x12,0x24,0      -> OK
+# ble=ok step=0 soft=0x00
+```
+
+Log: `validation/board_logs/selftest_release.log`. **Still unproven:** that the
+link is actually encrypted. `OK` means only that the module parsed the command.
+Connect an unpaired phone with a BLE scanner — it must not receive predictions.
 
 ## Protocol
 
@@ -352,8 +364,21 @@ CSV streaming (`HAR_STREAM_CSV`) cannot use BLE — one line per sample at
 27.45 Hz far exceeds a 9600-baud AT channel. Switch `HAR_OUT_PORT` to
 `HAR_OUT_STLINK` to collect CSV; the build enforces this with an `#error`.
 
-**Not yet verified on hardware:** the module firmware, the wake-pin polarity,
-radio delivery, disconnect/reconnect behaviour, long-running operation and
-inference timing all need board tests. For iPhone, ST BLE Toolbox can inspect
-notifications, but the website's Web Bluetooth flow needs a supported desktop
-browser.
+## What is and is not verified on hardware
+
+Verified (logs in `validation/board_logs/`):
+
+| | |
+|---|---|
+| module firmware, wake-pin polarity | the AT dialogue runs; `# ble=ok step=0` |
+| security commands and encrypted characteristic | accepted, 11 December 2026 |
+| delivery to the module | every `AT+BLE_NOTIF_VAL` answered `OK` |
+| disconnect/reconnect, long run | 11-minute soak, `board_2026-11-18_ble_soak.log` — but with the **open** characteristic, before security was added |
+| inference timing | 7.42 ms of a 984 ms window step |
+
+**Still unproven:** that the link is actually encrypted (needs an unpaired
+phone with a BLE scanner), and the website's Web Bluetooth flow against the
+real board — nobody has run it end to end yet. Reconnect behaviour should also
+be re-checked now that the characteristic requires pairing. For iPhone, ST BLE
+Toolbox can inspect notifications, but the website's Web Bluetooth flow needs a
+supported desktop browser.

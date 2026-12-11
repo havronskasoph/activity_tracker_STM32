@@ -20,6 +20,7 @@ RemoteSystemsTempFiles/
 __pycache__/
 .venv/
 *.pyc
+.pytest_cache/
 
 # OS / editors
 .DS_Store

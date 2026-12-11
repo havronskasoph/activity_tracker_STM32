@@ -6,6 +6,21 @@
 /* Set to 0 to use UART4 for another purpose. USB diagnostics remain enabled. */
 #define HAR_BLE_ENABLED 1
 
+/* 1 — дані віддаються лише по зашифрованому каналу: пейринг LE Secure
+   Connections (Just Works) із запам'ятовуванням ключа. Захищає від
+   прослуховування, але не від того, хто під час самого пейрингу прикинеться
+   платою. 0 — відкритий канал, як було раніше (для налагодження). */
+#define HAR_BLE_SECURITY 1
+
+/* Характеристика з передбаченнями.
+   Властивості: 0x10 — notify, 0x02 — read (читанням сайт запускає пейринг).
+   Дозволи: 0x04 — читати лише по шифрованому каналу, 0x20 — так само писати. */
+#if HAR_BLE_SECURITY
+#define HAR_BLE_CHAR_CMD "AT+BLE_CHAR_ADD=3,1,2,0x3344,20,0x12,0x24,0\r\n"
+#else
+#define HAR_BLE_CHAR_CMD "AT+BLE_CHAR_ADD=3,1,2,0x3344,20,0x10,0,0\r\n"
+#endif
+
 /* Байтів у одному сповіщенні. Має бути <= char_value_len (20), заявленого
    в AT+BLE_CHAR_ADD, і <= 20 через типовий ATT MTU 23 без узгодження. */
 #define HAR_BLE_CHUNK_SIZE 18u

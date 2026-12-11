@@ -68,6 +68,9 @@
 /* Як часто друкувати фактичну частоту і лічильник втрат, мс. */
 #define HAR_STATUS_PERIOD_MS  5000u
 
+/* Як часто надсилати в BLE лічильник кроків, мс. */
+#define HAR_STEPS_PERIOD_MS   10000u
+
 /* Один рядок CSV: мітка часу + 6 значень у форматі -123.456 */
 #define CSV_LINE_MAX      96
 /* USER CODE END PD */
@@ -107,6 +110,9 @@ static stmdev_ctx_t imu_ctx;
 static volatile uint32_t imu_drdy_count = 0;
 static uint32_t imu_drdy_served = 0;
 static uint32_t imu_missed = 0;
+
+/* Чи вдалося ввімкнути вбудований крокомір датчика. Без нього решта працює. */
+static uint8_t steps_ready = 0;
 
 static int32_t imu_write(void *h, uint8_t reg, uint8_t *buf, uint16_t len) {
 	return (HAL_I2C_Mem_Write(&IMU_I2C, IMU_ADDR, reg, I2C_MEMADD_SIZE_8BIT,
@@ -165,6 +171,15 @@ static void imu_init(void) {
 	int1_route.int1_ctrl.int1_drdy_xl = PROPERTY_ENABLE;
 	ism330dhcx_pin_int1_route_set(&imu_ctx, &int1_route);
 	ism330dhcx_data_ready_mode_set(&imu_ctx, ISM330DHCX_DRDY_PULSED);
+
+	/* Апаратний крокомір. Йому потрібен акселерометр від 26 Гц — рівно
+	   стільки ми й маємо, тож формат входу моделі не змінюється. */
+	steps_ready = (ism330dhcx_pedo_sens_set(&imu_ctx, PROPERTY_ENABLE) == 0)
+			&& (ism330dhcx_steps_reset(&imu_ctx) == 0);
+	/* Після збою драйвер може лишити ввімкненим банк вбудованих функцій, і
+	   тоді відліки акселерометра читалися б не з тих регістрів. */
+	ism330dhcx_mem_bank_set(&imu_ctx, ISM330DHCX_USER_BANK);
+	printf("# steps=%s\r\n", steps_ready ? "ok" : "fail");
 }
 
 /* Друк дробових чисел без printf("%f"): значення тримаємо в тисячних
@@ -200,6 +215,32 @@ static void emit_csv(uint32_t t_ms, const float s[HAR_CHANNELS])
 }
 #endif /* HAR_STREAM_CSV */
 
+#if HAR_BLE_ENABLED
+/* Раз на HAR_STEPS_PERIOD_MS готує рядок "S <кроки>\n" — кроки від увімкнення
+   плати. Повертає довжину рядка або 0, якщо ще рано чи датчик не відповів.
+   Лічильник у датчику 16-бітний і переповнюється, тому тут накопичуємо різниці
+   в 32 бітах: для сайту зменшення числа означає лише перезапуск плати. */
+static uint16_t steps_line(char *out, uint32_t t_ms)
+{
+	static uint32_t sent_at = 0, total = 0;
+	static uint16_t last = 0;
+	uint16_t count = 0;
+
+	if (!steps_ready || (t_ms - sent_at) < HAR_STEPS_PERIOD_MS) {
+		return 0u;
+	}
+	sent_at = t_ms;
+	if (ism330dhcx_number_of_steps_get(&imu_ctx, &count) != 0) {
+		/* Обов'язково вернути банк, інакше зіпсуються відліки (див. imu_init). */
+		ism330dhcx_mem_bank_set(&imu_ctx, ISM330DHCX_USER_BANK);
+		return 0u;
+	}
+	total += (uint16_t) (count - last);
+	last = count;
+	return (uint16_t) sprintf(out, "S %lu\n", (unsigned long) total);
+}
+#endif
+
 /* Результат класифікації окремим рядком, що починається з '#': tools/log.py
    такі рядки пропускає, тож потік лишається придатним і для збору CSV. */
 static void emit_pred(uint32_t t_ms, int cls, float p)
@@ -228,15 +269,24 @@ static void emit_pred(uint32_t t_ms, int cls, float p)
 	   формат уміщається в одне сповіщення.
 
 	   Формат: "<клас> <ймовірність> <час_мс>\n", до 18 байтів.
-	   Назви класів за індексом — у har_model_config.h (HAR_CLASS_LIST). */
+	   Назви класів за індексом — у har_model_config.h (HAR_CLASS_LIST).
+
+	   Зрідка замість передбачення йде рядок із кроками. Саме замість, а не
+	   на додачу: ще одне сповіщення коштувало б утрачених відліків, а
+	   пропущене передбачення за секунду змінить наступне. */
 	{
 		char air[24];
-		char *r = air;
+		char *r = air + steps_line(air, t_ms);
 
-		r += sprintf(r, "%d ", cls);
-		r = put_milli(r, (int32_t) (p * 1000.0f));
-		r += sprintf(r, " %lu", (unsigned long) t_ms);
-		*r++ = '\n';
+		if (r != air) {
+			har_out_write("# steps ", 8u);
+			har_out_write(air, (uint16_t) (r - air));
+		} else {
+			r += sprintf(r, "%d ", cls);
+			r = put_milli(r, (int32_t) (p * 1000.0f));
+			r += sprintf(r, " %lu", (unsigned long) t_ms);
+			*r++ = '\n';
+		}
 		(void) har_ble_send(air, (uint16_t) (r - air));
 	}
 

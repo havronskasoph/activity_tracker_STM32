@@ -84,7 +84,10 @@ Over the radio a prediction is one UTF-8 line, newline-terminated:
 <class index> <confidence> <t_ms>\n          e.g.   0 0.902 12748
 ```
 
-13–14 bytes, so it fits a single notification. **Still concatenate
+Every 10 seconds one prediction is replaced by `S <steps>`, the number of steps
+the IMU's built-in pedometer has counted since power-on.
+
+A prediction is 13–14 bytes, so it fits a single notification. **Still concatenate
 notification payloads until you see `\n` before parsing** — the code must not
 assume one notification equals one line, or it will break the moment a
 timestamp grows a digit or the format changes.

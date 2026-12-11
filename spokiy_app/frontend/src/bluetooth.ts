@@ -3,6 +3,7 @@
 // Minimal Web Bluetooth types used here; the DOM library does not include them.
 export interface BluetoothCharacteristic extends EventTarget {
   value?: DataView;
+  readValue?(): Promise<DataView>;
   startNotifications(): Promise<BluetoothCharacteristic>;
   stopNotifications(): Promise<BluetoothCharacteristic>;
 }
@@ -61,6 +62,15 @@ export async function subscribePredictions(
   if (!device.gatt?.connected) throw new Error("Bluetooth device is not connected.");
   const service = await device.gatt.getPrimaryService(serviceUuid);
   const characteristic = await service.getCharacteristic(characteristicUuid);
+  // The board only serves this characteristic over an encrypted link. Reading it
+  // first makes the system pair before notifications are turned on.
+  try {
+    await characteristic.readValue?.();
+  } catch {
+    throw new Error(
+      "Could not open a secure connection. Pair “Spokiy” in the system Bluetooth settings, then connect again.",
+    );
+  }
   const decoder = new TextDecoder();
   let pending = "";
   const listener = () => {

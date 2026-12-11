@@ -72,6 +72,31 @@ they are left in place here because none of it has been measured on hardware.
 free UART4 for an external module; `HAR_OUT_PORT` must then leave `HAR_OUT_BLE`.
 The build refuses inconsistent combinations with an `#error`.
 
+## Security
+
+The data characteristic is only served over an encrypted link: LE Secure
+Connections pairing ("Just Works") with bonding. Set `HAR_BLE_SECURITY` to 0 in
+`Core/Inc/har_ble.h` to get the old open channel back.
+
+This protects against passive eavesdropping. It does not protect against an
+active attacker who impersonates the board during pairing, and it does not
+limit who may pair: any nearby device can.
+
+Connecting the laptop for the first time:
+
+1. Flash the STM32U585, then **remove power** and reapply it. The radio module
+   keeps the old, unprotected characteristic until it loses power.
+2. Connect from the website and accept the system pairing prompt. If none
+   appears, pair `Spokiy` in the system Bluetooth settings and connect again.
+3. If a previously paired laptop can no longer connect, remove `Spokiy` from
+   the system's Bluetooth devices and pair again.
+
+`OK` on the security commands means only that the module parsed them. To check
+the protection, connect an unpaired phone with a BLE scanner: it must not
+receive predictions without pairing first.
+
+**Not yet verified on hardware.**
+
 ## Protocol
 
 - Service UUID: `0000aabb-cc7a-482a-984a-7f2ed5b3e58f`
@@ -136,6 +161,8 @@ ST's driver), which is why the AT commands use `3,1`.
    | 4 | `AT+BLE_SVC` — service registration |
    | 5 | `AT+BLE_CHAR_ADD` — characteristic registration |
    | 6 | `AT+BLE_ADV` — advertising |
+   | 7 | `AT+BLE_IO_CAPA` — pairing capability |
+   | 8 | `AT+BLE_SET_AUTHEN_REQ` — pairing requirements |
 
    `ok` means the AT commands were acknowledged. It does not prove that the
    wireless stack completed each asynchronous operation.

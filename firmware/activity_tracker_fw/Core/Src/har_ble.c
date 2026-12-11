@@ -395,7 +395,27 @@ static uint8_t bring_up(uint32_t low_ms)
 	if (at_command("AT+BLE_INIT=1\r\n", 2000u)) {
 		soft_fail |= HAR_BLE_SOFT_INIT;
 	}
+	HAL_Delay(300u);
+
+#if HAR_BLE_SECURITY
+	/* Захист каналу. Саме після BLE_INIT: ініціалізація стека на модулі
+	   заново виставляє свої значення пейрингу й перетерла б наші.
+
+	   Обидва кроки обов'язкові: краще лишитися без BLE (дані тоді йдуть у
+	   USB), ніж віддавати їх в ефір без заданого захисту.
+
+	   IO_CAPA 3 — ні екрана, ні кнопок, тобто пейринг Just Works. */
+	if (at_command("AT+BLE_IO_CAPA=3\r\n", 1000u)) {
+		return 7u;
+	}
 	HAL_Delay(150u);
+	/* bonding=1, mitm=0, secure connections=2 (тільки вони, без старого
+	   пейрингу), далі "не використовувати фіксований PIN" = 1 і сам PIN. */
+	if (at_command("AT+BLE_SET_AUTHEN_REQ=1,0,2,1,0\r\n", 1000u)) {
+		return 8u;
+	}
+	HAL_Delay(150u);
+#endif
 
 	/* Далі — обов'язкове: без сервісу, характеристики й реклами передавати
 	   нічого й нікуди. */
@@ -403,7 +423,7 @@ static uint8_t bring_up(uint32_t low_ms)
 		return 4u;
 	}
 	HAL_Delay(150u);
-	if (at_command("AT+BLE_CHAR_ADD=3,1,2,0x3344,20,0x10,0,0\r\n", 2000u)) {
+	if (at_command(HAR_BLE_CHAR_CMD, 2000u)) {
 		return 5u;
 	}
 	HAL_Delay(150u);

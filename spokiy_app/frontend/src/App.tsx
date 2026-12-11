@@ -1,9 +1,11 @@
 import { type Prediction } from "./predictions";
 import { pairDevice, subscribePredictions, type Bluetooth, type BluetoothDevice } from "./bluetooth";
+import { readBaseline, writeBaseline, stepIncrement } from "./steps";
 import { FormEvent, ReactNode, useEffect, useState, useCallback, useRef } from "react";
 import {
   api,
   ApiError,
+  uploadMeasurements,
   type User,
   type Profile,
   type Device,
@@ -881,10 +883,14 @@ function App() {
                         },
                         { once: true },
                       );
-                      await api("/devices", "POST", {
+                      // Відповідь потрібна: id пристрою — адреса, за якою
+                      // вантажаться кроки. Ендпоінт ідемпотентний за
+                      // identifier, тож повторне підключення id не множить.
+                      const registered = await api<{ device: Device }>("/devices", "POST", {
                         identifier: device.id,
                         name: device.name || "STM32 tracker",
                       });
+                      const deviceId = registered.device.id;
                       if (attempt !== pairAttempt.current) {
                         device.gatt?.disconnect();
                         return;
@@ -903,6 +909,26 @@ function App() {
                               }).catch(() => { setMonitorError("Could not share the latest activity. Check the backend connection."); });
                             }
                           }
+                        }, (total) => {
+                          // Крокомір. Прошивка дає накопичений лічильник, сервер
+                          // чекає приріст — перетворення у steps.ts.
+                          if (pairAttempt.current !== attempt || user?.role !== "user") return;
+                          uploadQueue.current = uploadQueue.current.catch(() => {}).then(async () => {
+                            const previous = readBaseline(deviceId, window.localStorage);
+                            const measurement = stepIncrement(previous, total, deviceId, new Date());
+                            if (!measurement) {
+                              // Опорне читання або лічильник не зрушив.
+                              writeBaseline(deviceId, total, window.localStorage);
+                              return;
+                            }
+                            await uploadMeasurements(deviceId, [measurement]);
+                            // Опору зсуваємо ЛИШЕ після успішного запису: інакше
+                            // при збої мережі ці кроки загубилися б. Якщо запис
+                            // не вдався, наступний приріст порахується від старої
+                            // опори й накриє пропуск.
+                            writeBaseline(deviceId, total, window.localStorage);
+                            await refresh();
+                          }).catch(() => { setMonitorError("Could not save the step count. Check the backend connection."); });
                         });
                         if (attempt !== pairAttempt.current || !device.gatt?.connected) {
                           unsubscribe();

@@ -35,3 +35,14 @@ export function parsePrediction(line: string): Prediction | null {
   return { timestampMs, activity: verbose[2], confidence, receivedAt: new Date() };
 }
 
+
+// Крокомір: "S <накопичено>". Прошивка надсилає цей рядок ЗАМІСТЬ передбачення
+// раз на ~10.8 с — ще одне сповіщення коштувало б втрачених відліків
+// акселерометра (див. emit_pred у main.c). Значення накопичене від увімкнення
+// плати; у приріст його перетворює steps.ts.
+export function parseSteps(line: string): number | null {
+  const m = /^S (\d+)$/.exec(line.trim());
+  if (!m) return null;
+  const total = Number(m[1]);
+  return Number.isSafeInteger(total) ? total : null;
+}

@@ -1,4 +1,4 @@
-﻿import { parsePrediction, type Prediction } from "./predictions.ts";
+﻿import { parsePrediction, parseSteps, type Prediction } from "./predictions.ts";
 
 // Minimal Web Bluetooth types used here; the DOM library does not include them.
 export interface BluetoothCharacteristic extends EventTarget {
@@ -56,6 +56,10 @@ export async function subscribePredictions(
   serviceUuid: string,
   characteristicUuid: string,
   onPrediction: (prediction: Prediction) => void,
+  // Прошивка надсилає рядок крокоміра замість передбачення, тим самим
+  // каналом. Необов'язковий, щоб того, кому кроки не потрібні, не змушувати
+  // їх обробляти.
+  onSteps?: (total: number) => void,
 ): Promise<() => void> {
   if (!serviceUuid || !characteristicUuid)
     throw new Error("Set both VITE_BLE_SERVICE_UUID and VITE_BLE_CHARACTERISTIC_UUID to receive predictions.");
@@ -81,7 +85,12 @@ export async function subscribePredictions(
     if (pending.length > 512) pending = "";
     for (const line of lines) {
       const prediction = parsePrediction(line);
-      if (prediction) onPrediction(prediction);
+      if (prediction) {
+        onPrediction(prediction);
+        continue;
+      }
+      const steps = parseSteps(line);
+      if (steps !== null) onSteps?.(steps);
     }
   };
   characteristic.addEventListener("characteristicvaluechanged", listener);

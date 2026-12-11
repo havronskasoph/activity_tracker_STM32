@@ -28,6 +28,7 @@
 #include "har_out.h"
 #include "har_ble.h"
 #include "har_led.h"
+#include "har_calib.h"
 #if HAR_BLE_ENABLED && HAR_OUT_PORT == HAR_OUT_UART4
 #error "Disable HAR_BLE_ENABLED before selecting UART4 output"
 #endif
@@ -243,6 +244,39 @@ static uint16_t steps_line(char *out, uint32_t t_ms)
 
 /* Результат класифікації окремим рядком, що починається з '#': tools/log.py
    такі рядки пропускає, тож потік лишається придатним і для збору CSV. */
+#if HAR_CALIB_ENABLED
+/* Результат калібрування одним рядком: скільки тривало, який нахил знято,
+   який зсув гіроскопа. Саме це треба дивитися першим, коли класифікація на
+   комусь поїхала. */
+static void emit_calib(void)
+{
+	const float *bias = har_calib_gyro_bias();
+	char line[CSV_LINE_MAX];
+	char *p = line;
+
+	if (har_calib_state() == HAR_CALIB_DONE) {
+		p += sprintf(p, "# calib=ok ms=%lu tilt=",
+				(unsigned long) har_calib_elapsed_ms());
+		p = put_milli(p, har_calib_tilt_mdeg());
+		p += sprintf(p, " deg gbias=");
+		for (int c = 0; c < 3; c++) {
+			if (c) {
+				*p++ = ',';
+			}
+			p = put_milli(p, (int32_t) (bias[c] * 1000.0f));
+		}
+	} else {
+		/* Нерухомого вікна так і не знайшлося: дані йдуть без поправки, і про
+		   це треба сказати явно, бо класифікація буде гіршою. */
+		p += sprintf(p, "# calib=timeout ms=%lu (no still window; running uncalibrated)",
+				(unsigned long) har_calib_elapsed_ms());
+	}
+	*p++ = '\r';
+	*p++ = '\n';
+	har_out_write(line, (uint16_t) (p - line));
+}
+#endif /* HAR_CALIB_ENABLED */
+
 static void emit_pred(uint32_t t_ms, int cls, float p)
 {
 	char line[CSV_LINE_MAX];
@@ -417,6 +451,10 @@ int main(void) {
 	MX_USB_OTG_FS_PCD_Init();
 	/* USER CODE BEGIN 2 */
 	setvbuf(stdout, NULL, _IONBF, 0);
+
+	/* Живлення подає кнопка, а підйом BLE блокує ще ~3.2 с. Світимо обидва
+	   вогні одразу, щоб плата не виглядала мертвою після натискання. */
+	har_led_boot();
 #if HAR_BLE_ENABLED
 	/* Канал має піднятися до першого рядка, інакше його нікуди віддавати. */
 	const uint8_t ble_status = har_ble_init();
@@ -424,6 +462,7 @@ int main(void) {
 	printf("Start\r\n");
 	imu_init();
 	har_preproc_init();
+	har_calib_init();
 	const har_model_status_t model_st = har_model_init();
 	/* Без %f/%g: newlib-nano за замовчуванням не лінкує float-форматування,
 	   тому всі дробові значення друкуємо цілими (див. put_milli). */
@@ -433,6 +472,15 @@ int main(void) {
 	printf("# model=%s classes=%d\r\n",
 			har_model_status_str(model_st), HAR_CLASS_COUNT);
 	printf("# out=%s\r\n", har_out_name());
+
+	/* Гасимо індикацію завантаження. Поза #if HAR_BLE_ENABLED навмисно:
+	   інакше при вимкненому BLE обидва вогні лишилися б горіти назавжди. */
+	har_led_init();
+#if HAR_CALIB_ENABLED
+	printf("# calib: settle=%lu ms search=%lu ms still=%d samples\r\n",
+			(unsigned long) HAR_CALIB_SETTLE_MS, (unsigned long) HAR_CALIB_SEARCH_MS,
+			HAR_CALIB_STILL_SAMPLES);
+#endif
 #if HAR_BLE_ENABLED
 	printf("# ble=%s step=%u soft=0x%02x\r\n",
 			(ble_status == 0u) ? "ok" : "fail", (unsigned) ble_status,
@@ -441,7 +489,6 @@ int main(void) {
 	/* Те саме на світлодіодах: плата працює без кабеля, і цей рядок нікому
 	   прочитати. Блимання робимо тут, поки перивання акселерометра ще
 	   вимкнене, щоб затримки не з'їли жодного відліку. */
-	har_led_init();
 	if (ble_status == 0u) {
 		har_led_ready();
 	} else {
@@ -502,20 +549,61 @@ int main(void) {
 	         відліків: малий провал добивається інтерполяцією, великий рве
 	         вікно — так само, як у препроцесингу датасету. Конкретні числа
 	         див. у har_model_config.h: зараз 12 Гц і 55 x 6, крок 27. */
-	      const int window_ready = har_preproc_push_missed(sample, lost);
+	      /* Калібрування орієнтації. Вікно набирається ПАРАЛЕЛЬНО з ним, ще в
+	         сенсорній системі координат, а повертається цілим перед
+	         нормалізацією: поворот і ФНЧ комутують (див.
+	         har_calib_apply_window). Завдяки цьому перше передбачення не
+	         чекає після калібрування ще 2 с на новий набір вікна.
+	         У препроцесинг не йдуть лише стартові відліки датчика — фаза
+	         SETTLE. Обґрунтування часових констант — у har_calib.h. */
+	      int settling = 0;     /* turn-on датчика: цих відліків наче не було */
+	      int calibrating = 0;  /* поправки ще немає, класифікувати не можна */
+#if HAR_CALIB_ENABLED
+	      {
+	        const har_calib_state_t was = har_calib_state();
+	        const har_calib_state_t is = har_calib_push(sample, HAL_GetTick());
+
+	        settling = (is == HAR_CALIB_SETTLE);
+	        calibrating = settling || (is == HAR_CALIB_SEARCH);
+	        if (was != is && !calibrating) {
+	          emit_calib();
+	          if (har_ble_ready()) {
+	            har_led_ready();
+	          } else {
+	            /* Гасимо обидва: блимання калібрування скінчилося, і лишати
+	               вогонь від нього горіти не можна — його значення інше. */
+	            har_led_init();
+	          }
+	        }
+	        if (calibrating) {
+	          har_led_calib(HAL_GetTick());
+	        }
+	      }
+#endif
+
+	      const int window_ready = settling
+	          ? 0 : har_preproc_push_missed(sample, lost);
 	      sample_count++;
 
 #if HAR_STREAM_CSV
 #if HAR_LOG_FILTERED
-	      emit_csv(HAL_GetTick(), har_preproc_last());
+	      /* Під час відкидання стартових відліків через ФНЧ не пройшло
+	         нічого, і har_preproc_last() віддав би залишок із минулого разу. */
+	      emit_csv(HAL_GetTick(), settling ? sample : har_preproc_last());
 #else
 	      emit_csv(HAL_GetTick(), sample);
 #endif
 #endif
 
-	      if (window_ready) {
+	      if (window_ready && !calibrating) {
 	        window_count++;
 	        float *window = har_preproc_window();
+
+	        /* Вікно набрано в сенсорній системі — повертаємо його в систему
+	           навчальних даних одним проходом, до нормалізації. */
+#if HAR_CALIB_ENABLED
+	        har_calib_apply_window(window, HAR_WINDOW_SAMPLES);
+#endif
 	        har_preproc_normalize(window);
 
 	        /* Вікно готове рівно в тому вигляді, в якому навчалася модель.

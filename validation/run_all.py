@@ -20,7 +20,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from validation.scripts import config as C          # noqa: E402
-from validation.scripts import board, plotting, quantize, stedgeai, steps  # noqa: E402
+from validation.scripts import (board, calib_offline, plotting,  # noqa: E402
+                                quantize, stedgeai, steps)
 
 
 def save(name: str, data: dict) -> Path:
@@ -30,7 +31,7 @@ def save(name: str, data: dict) -> Path:
     return p
 
 
-def banner(n: int, title: str) -> None:
+def banner(n: int | str, title: str) -> None:
     print(f"\n{'=' * 72}\n[{n}] {title}\n{'=' * 72}", flush=True)
 
 
@@ -83,6 +84,13 @@ def main() -> int:
           f"з фільтром {par['with_board_filter']['macro_f1']:.4f} "
           f"(падіння {par['macro_f1_drop_pp']:.2f} п.)")
 
+    banner("5b", "Калібрування орієнтації: та сама поправка офлайн")
+    cal = calib_offline.step_calib_offline()
+    save("05b_calib_offline.json", cal)
+    ch = cal["headline"]
+    print(f"  macro-F1 {ch['baseline_macro_f1']:.4f} -> {ch['calibrated_macro_f1']:.4f} "
+          f"({ch['macro_f1_delta_pp']:+.2f} п.)")
+
     banner(6, "Тестові вектори для прогону на платі")
     tv = steps.step_test_vectors()
     save("06_test_vectors.json", tv)
@@ -122,7 +130,7 @@ def main() -> int:
         figs.append(plotting.board_inference(
             board_files["board_inference.json"],
             (dbg.get("inference") or {}).get("ms_avg")))
-    rows = summary_rows(cmp, q, an, va, par, tv, board_files)
+    rows = summary_rows(cmp, q, an, va, par, tv, board_files, cal)
     figs.append(plotting.validation_summary(rows))
     save("00_summary.json", {"rows": rows})
     for f in figs:
@@ -139,7 +147,7 @@ def main() -> int:
     return 0
 
 
-def summary_rows(cmp, q, an, va, par, tv, board_files=None) -> list[dict]:
+def summary_rows(cmp, q, an, va, par, tv, board_files=None, calib=None) -> list[dict]:
     chosen = cmp["models"][C.CHOSEN]
     worst_repro = max(cmp["models"][k]["repro_delta_test_macro_f1"] for k in C.MODEL_ORDER)
     rows = [{
@@ -170,6 +178,11 @@ def summary_rows(cmp, q, an, va, par, tv, board_files=None) -> list[dict]:
     rows.append({"name": "5. Паритет препроцесингу",
                  "detail": f'ФНЧ плати: macro-F1 {-par["macro_f1_drop_pp"]:+.2f} п.',
                  "status": "PASS" if par["passed"] else "FAIL"})
+    if calib is not None:
+        ch = calib["headline"]
+        rows.append({"name": "5b. Калібрування орієнтації",
+                     "detail": f'macro-F1 {ch["macro_f1_delta_pp"]:+.2f} п. (плюс = краще)',
+                     "status": "PASS" if ch["passed"] else "FAIL"})
     rows.append({"name": "6. Тестові вектори ПК -> MCU",
                  "detail": f'{tv["n_vectors"]} вікон згенеровано (прогін на платі — тест 7)',
                  "status": "PASS" if tv["status"] == "ok" else "FAIL"})

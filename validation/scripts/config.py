@@ -101,6 +101,7 @@ CRITERIA = {
     "memory_headroom_frac": 0.50,     # тест 3: запас від Flash/RAM плати
     "validate_argmax_match": 1.00,    # тест 4: збіг argmax C-моделі
     "parity_macro_f1_drop_pp": 1.0,   # тест 5: падіння від ФНЧ плати, пункти
+    "calib_macro_f1_drop_pp": 1.0,    # тест 5b: падіння від калібрування, пункти
     "board_argmax_match": 0.98,       # тест 6: критерій для прогону на платі
     "vectors_per_class": 10,          # тест 6: вікон на клас
 }

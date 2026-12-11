@@ -27,6 +27,12 @@ void har_led_init(void)
 	green(HAR_LED_OFF);
 }
 
+void har_led_boot(void)
+{
+	red(HAR_LED_ON);
+	green(HAR_LED_ON);
+}
+
 void har_led_fault_code(uint8_t step)
 {
 	if (step == 0u) {
@@ -58,4 +64,26 @@ void har_led_beat(void)
 void har_led_stalled(uint8_t on)
 {
 	red((on != 0u) ? HAR_LED_ON : HAR_LED_OFF);
+}
+
+void har_led_calib(uint32_t now_ms)
+{
+	/* Частий зелений: «стій нерухомо». 150 мс — достатньо часто, щоб не
+	   сплутати з рівним зеленим (канал готовий) і з пульсом на передбачення. */
+	static uint32_t next_at;
+	static uint8_t on;
+	static uint8_t have_next;
+
+	if (!have_next) {
+		next_at = now_ms;
+		have_next = 1u;
+	}
+	if ((int32_t) (now_ms - next_at) < 0) {
+		return;
+	}
+	next_at = now_ms + 150u;
+	on = (uint8_t) !on;
+
+	red(HAR_LED_OFF);
+	green(on ? HAR_LED_ON : HAR_LED_OFF);
 }

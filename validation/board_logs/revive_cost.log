@@ -1,0 +1,380 @@
+   3.05  # at> AT
+   3.05  # at< (тишина)   <-- таймаут
+  11.01  # at> AT
+  11.01  # at< (тишина)   <-- таймаут
+  11.01  Start
+  11.03  WHO_AM_I = 0x6B (expected 0x6B)
+  11.06  # steps=ok
+  11.06  # fs=27 Hz window=55 x 6 hop=27 lpf=12 Hz units=g,dps
+  11.07  # model=ok classes=5
+  11.07  # out=USART1 (ST-Link VCP)
+  11.07  # calib: settle=300 ms search=30000 ms still=55 samples
+  11.08  # ble=fail step=1 soft=0x00
+  18.47  # calib=ok ms=2295 tilt=79.931 deg gbias=0.305,-0.305,-0.001
+  18.48  # pred t=18591 class=Stationary p=0.782
+  18.48  # steps S 0
+  19.45  # pred t=19569 class=Stationary p=0.835
+  20.43  # pred t=20552 class=Stationary p=0.835
+  21.12  # rate=27.400 Hz windows=3 missed=0
+  21.41  # pred t=21536 class=Stationary p=0.835
+  22.38  # pred t=22519 class=Stationary p=0.835
+  23.36  # pred t=23503 class=Stationary p=0.835
+  24.34  # pred t=24486 class=Stationary p=0.835
+  25.32  # pred t=25469 class=Stationary p=0.835
+  26.09  # rate=27.400 Hz windows=8 missed=0
+  26.29  # pred t=26453 class=Stationary p=0.835
+  27.27  # pred t=27436 class=Stationary p=0.835
+  28.25  # pred t=28420 class=Stationary p=0.835
+  29.23  # pred t=29403 class=Stationary p=0.835
+  29.23  # steps S 0
+  30.20  # pred t=30387 class=Stationary p=0.835
+  31.07  # rate=27.600 Hz windows=13 missed=0
+  31.18  # pred t=31370 class=Stationary p=0.835
+  32.16  # pred t=32354 class=Stationary p=0.835
+  33.14  # pred t=33337 class=Stationary p=0.835
+  34.11  # pred t=34320 class=Stationary p=0.835
+  35.09  # pred t=35304 class=Stationary p=0.835
+  36.03  # rate=27.400 Hz windows=18 missed=0
+  36.07  # pred t=36287 class=Stationary p=0.835
+  37.05  # pred t=37271 class=Stationary p=0.835
+  38.02  # pred t=38254 class=Stationary p=0.835
+  39.00  # pred t=39238 class=Stationary p=0.835
+  39.98  # pred t=40221 class=Stationary p=0.835
+  39.98  # steps S 0
+  40.96  # pred t=41204 class=Stationary p=0.835
+  41.00  # rate=27.400 Hz windows=24 missed=0
+  41.93  # pred t=42188 class=Stationary p=0.835
+  42.91  # pred t=43171 class=Stationary p=0.836
+  43.89  # pred t=44155 class=Stationary p=0.836
+  44.87  # pred t=45138 class=Stationary p=0.835
+  45.84  # pred t=46122 class=Stationary p=0.835
+  45.97  # rate=27.400 Hz windows=29 missed=0
+  46.82  # pred t=47105 class=Stationary p=0.835
+  47.80  # pred t=48089 class=Stationary p=0.835
+  48.78  # pred t=49072 class=Stationary p=0.835
+  49.75  # pred t=50056 class=Stationary p=0.835
+  50.73  # pred t=51039 class=Stationary p=0.835
+  50.73  # steps S 0
+  50.94  # rate=27.600 Hz windows=34 missed=0
+  51.71  # pred t=52023 class=Stationary p=0.835
+  52.69  # pred t=53007 class=Stationary p=0.835
+  53.66  # pred t=53990 class=Stationary p=0.835
+  54.64  # pred t=54973 class=Stationary p=0.835
+  55.62  # pred t=55957 class=Stationary p=0.835
+  55.91  # rate=27.400 Hz windows=39 missed=0
+  56.60  # pred t=56940 class=Stationary p=0.835
+  57.57  # pred t=57924 class=Stationary p=0.835
+  58.55  # pred t=58907 class=Stationary p=0.835
+  59.53  # pred t=59891 class=Stationary p=0.835
+  60.51  # pred t=60874 class=Stationary p=0.835
+  68.46  # at> AT
+  68.47  # at< (тишина)   <-- таймаут
+  68.47  # rate=10.052 Hz windows=44 missed=0
+  70.43  # pred t=70857 class=Stationary p=0.781
+  70.43  # steps S 0
+  71.40  # pred t=71840 class=Stationary p=0.834
+  72.38  # pred t=72824 class=Stationary p=0.833
+  73.36  # pred t=73807 class=Stationary p=0.834
+  73.44  # rate=27.600 Hz windows=48 missed=219
+  74.34  # pred t=74791 class=Stationary p=0.834
+  75.31  # pred t=75774 class=Stationary p=0.834
+  76.29  # pred t=76757 class=Stationary p=0.835
+  77.27  # pred t=77741 class=Stationary p=0.835
+  78.25  # pred t=78724 class=Stationary p=0.835
+  78.41  # rate=27.400 Hz windows=53 missed=219
+  79.22  # pred t=79708 class=Stationary p=0.834
+  80.20  # pred t=80691 class=Stationary p=0.834
+  81.18  # pred t=81674 class=Stationary p=0.835
+  81.18  # steps S 0
+  82.16  # pred t=82658 class=Stationary p=0.835
+  83.13  # pred t=83641 class=Stationary p=0.835
+  83.38  # rate=27.594 Hz windows=58 missed=219
+  84.11  # pred t=84624 class=Stationary p=0.835
+  85.09  # pred t=85608 class=Stationary p=0.835
+  86.07  # pred t=86591 class=Stationary p=0.835
+  87.04  # pred t=87574 class=Stationary p=0.835
+  88.02  # pred t=88558 class=Stationary p=0.835
+  88.35  # rate=27.400 Hz windows=63 missed=219
+  89.00  # pred t=89541 class=Stationary p=0.835
+  89.98  # pred t=90525 class=Stationary p=0.835
+  90.95  # pred t=91508 class=Stationary p=0.835
+  91.93  # pred t=92492 class=Stationary p=0.835
+  91.93  # steps S 0
+  92.91  # pred t=93475 class=Stationary p=0.835
+  93.32  # rate=27.400 Hz windows=68 missed=219
+  93.89  # pred t=94459 class=Stationary p=0.835
+  94.86  # pred t=95442 class=Stationary p=0.835
+  95.84  # pred t=96425 class=Stationary p=0.835
+  96.82  # pred t=97409 class=Stationary p=0.835
+  97.80  # pred t=98392 class=Stationary p=0.835
+  98.29  # rate=27.400 Hz windows=73 missed=219
+  98.77  # pred t=99376 class=Stationary p=0.835
+  99.75  # pred t=100359 class=Stationary p=0.834
+ 100.73  # pred t=101343 class=Stationary p=0.834
+ 101.71  # pred t=102326 class=Stationary p=0.834
+ 102.68  # pred t=103310 class=Stationary p=0.835
+ 102.69  # steps S 0
+ 103.26  # rate=27.600 Hz windows=78 missed=219
+ 103.66  # pred t=104293 class=Stationary p=0.835
+ 104.64  # pred t=105277 class=Stationary p=0.835
+ 105.62  # pred t=106260 class=Stationary p=0.835
+ 106.59  # pred t=107244 class=Stationary p=0.835
+ 107.57  # pred t=108227 class=Stationary p=0.835
+ 108.23  # rate=27.400 Hz windows=83 missed=219
+ 108.55  # pred t=109211 class=Stationary p=0.835
+ 109.53  # pred t=110194 class=Stationary p=0.835
+ 110.50  # pred t=111178 class=Stationary p=0.835
+ 111.48  # pred t=112161 class=Stationary p=0.835
+ 112.46  # pred t=113145 class=Stationary p=0.835
+ 113.20  # rate=27.400 Hz windows=88 missed=219
+ 113.44  # pred t=114128 class=Stationary p=0.835
+ 113.44  # steps S 0
+ 114.41  # pred t=115112 class=Stationary p=0.835
+ 115.39  # pred t=116096 class=Stationary p=0.835
+ 116.37  # pred t=117079 class=Stationary p=0.835
+ 117.35  # pred t=118063 class=Stationary p=0.835
+ 118.17  # rate=27.400 Hz windows=93 missed=219
+ 118.32  # pred t=119046 class=Stationary p=0.835
+ 119.30  # pred t=120030 class=Stationary p=0.835
+ 120.28  # pred t=121013 class=Stationary p=0.835
+ 128.23  # at> AT
+ 128.24  # at< (тишина)   <-- таймаут
+ 128.24  # rate=5.819 Hz windows=96 missed=219
+ 130.20  # pred t=130996 class=Stationary p=0.781
+ 130.20  # steps S 0
+ 131.18  # pred t=131980 class=Stationary p=0.835
+ 132.15  # pred t=132963 class=Stationary p=0.835
+ 133.13  # pred t=133947 class=Stationary p=0.835
+ 133.21  # rate=27.600 Hz windows=100 missed=438
+ 134.11  # pred t=134930 class=Stationary p=0.835
+ 135.09  # pred t=135914 class=Stationary p=0.835
+ 136.06  # pred t=136897 class=Stationary p=0.835
+ 137.04  # pred t=137880 class=Stationary p=0.835
+ 138.02  # pred t=138864 class=Stationary p=0.833
+ 138.18  # rate=27.400 Hz windows=105 missed=438
+ 139.00  # pred t=139847 class=Stationary p=0.828
+ 139.97  # pred t=140831 class=Stationary p=0.831
+ 140.95  # pred t=141814 class=Stationary p=0.834
+ 140.95  # steps S 0
+ 141.93  # pred t=142798 class=Stationary p=0.834
+ 142.91  # pred t=143781 class=Stationary p=0.834
+ 143.15  # rate=27.400 Hz windows=110 missed=438
+ 143.88  # pred t=144765 class=Stationary p=0.835
+ 144.86  # pred t=145748 class=Stationary p=0.835
+ 145.84  # pred t=146732 class=Stationary p=0.835
+ 146.82  # pred t=147715 class=Stationary p=0.835
+ 147.79  # pred t=148698 class=Stationary p=0.835
+ 148.12  # rate=27.600 Hz windows=115 missed=438
+ 148.77  # pred t=149682 class=Stationary p=0.834
+ 149.75  # pred t=150665 class=Stationary p=0.834
+ 150.73  # pred t=151649 class=Stationary p=0.834
+ 151.70  # pred t=152632 class=Stationary p=0.835
+ 151.71  # steps S 0
+ 152.68  # pred t=153616 class=Stationary p=0.835
+ 153.09  # rate=27.400 Hz windows=120 missed=438
+ 153.66  # pred t=154599 class=Stationary p=0.835
+ 154.64  # pred t=155582 class=Stationary p=0.835
+ 155.61  # pred t=156566 class=Stationary p=0.834
+ 156.59  # pred t=157549 class=Stationary p=0.835
+ 157.57  # pred t=158533 class=Stationary p=0.835
+ 158.06  # rate=27.400 Hz windows=125 missed=438
+ 158.55  # pred t=159516 class=Stationary p=0.835
+ 159.52  # pred t=160500 class=Stationary p=0.834
+ 160.50  # pred t=161483 class=Stationary p=0.834
+ 161.48  # pred t=162466 class=Stationary p=0.835
+ 162.46  # pred t=163450 class=Stationary p=0.835
+ 162.46  # steps S 0
+ 163.03  # rate=27.600 Hz windows=130 missed=438
+ 163.43  # pred t=164433 class=Stationary p=0.835
+ 164.41  # pred t=165416 class=Stationary p=0.835
+ 165.39  # pred t=166400 class=Stationary p=0.835
+ 166.37  # pred t=167383 class=Stationary p=0.834
+ 167.34  # pred t=168367 class=Stationary p=0.835
+ 168.00  # rate=27.400 Hz windows=135 missed=438
+ 168.32  # pred t=169350 class=Stationary p=0.835
+ 169.30  # pred t=170334 class=Stationary p=0.835
+ 170.28  # pred t=171317 class=Stationary p=0.835
+ 171.25  # pred t=172300 class=Stationary p=0.835
+ 172.23  # pred t=173284 class=Stationary p=0.835
+ 172.97  # rate=27.400 Hz windows=140 missed=438
+ 173.21  # pred t=174267 class=Stationary p=0.835
+ 173.21  # steps S 0
+ 174.19  # pred t=175251 class=Stationary p=0.835
+ 175.16  # pred t=176234 class=Stationary p=0.835
+ 176.14  # pred t=177217 class=Stationary p=0.835
+ 177.12  # pred t=178201 class=Stationary p=0.834
+ 177.94  # rate=27.400 Hz windows=145 missed=438
+ 178.10  # pred t=179184 class=Stationary p=0.832
+ 179.07  # pred t=180168 class=Stationary p=0.834
+ 180.05  # pred t=181151 class=Stationary p=0.834
+ 188.01  # at> AT
+ 188.01  # at< (тишина)   <-- таймаут
+ 188.01  # rate=5.819 Hz windows=148 missed=438
+ 189.97  # pred t=191134 class=Stationary p=0.780
+ 189.97  # steps S 0
+ 190.95  # pred t=192117 class=Stationary p=0.834
+ 191.93  # pred t=193100 class=Stationary p=0.834
+ 192.90  # pred t=194084 class=Stationary p=0.834
+ 192.98  # rate=27.600 Hz windows=152 missed=657
+ 193.88  # pred t=195067 class=Stationary p=0.834
+ 194.86  # pred t=196051 class=Stationary p=0.834
+ 195.84  # pred t=197034 class=Stationary p=0.834
+ 196.81  # pred t=198017 class=Stationary p=0.835
+ 197.79  # pred t=199001 class=Stationary p=0.834
+ 197.95  # rate=27.400 Hz windows=157 missed=657
+ 198.77  # pred t=199984 class=Stationary p=0.835
+ 199.75  # pred t=200968 class=Stationary p=0.835
+ 200.72  # pred t=201951 class=Stationary p=0.835
+ 200.73  # steps S 0
+ 201.70  # pred t=202934 class=Stationary p=0.835
+ 202.68  # pred t=203918 class=Stationary p=0.835
+ 202.92  # rate=27.594 Hz windows=162 missed=657
+ 203.66  # pred t=204901 class=Stationary p=0.835
+ 204.63  # pred t=205885 class=Stationary p=0.834
+ 205.61  # pred t=206868 class=Stationary p=0.835
+ 206.59  # pred t=207851 class=Stationary p=0.835
+ 207.57  # pred t=208835 class=Stationary p=0.835
+ 207.89  # rate=27.400 Hz windows=167 missed=657
+ 208.54  # pred t=209818 class=Stationary p=0.835
+ 209.52  # pred t=210802 class=Stationary p=0.834
+ 210.50  # pred t=211785 class=Stationary p=0.835
+ 211.48  # pred t=212769 class=Stationary p=0.835
+ 211.48  # steps S 0
+ 212.45  # pred t=213752 class=Stationary p=0.835
+ 212.86  # rate=27.400 Hz windows=172 missed=657
+ 213.43  # pred t=214736 class=Stationary p=0.835
+ 214.41  # pred t=215719 class=Stationary p=0.834
+ 215.39  # pred t=216703 class=Stationary p=0.835
+ 216.36  # pred t=217686 class=Stationary p=0.835
+ 217.34  # pred t=218670 class=Stationary p=0.834
+ 217.83  # rate=27.400 Hz windows=177 missed=657
+ 218.32  # pred t=219653 class=Stationary p=0.835
+ 219.30  # pred t=220637 class=Stationary p=0.835
+ 220.27  # pred t=221621 class=Stationary p=0.834
+ 221.25  # pred t=222604 class=Stationary p=0.835
+ 222.23  # pred t=223588 class=Stationary p=0.834
+ 222.23  # steps S 0
+ 222.80  # rate=27.600 Hz windows=182 missed=657
+ 223.21  # pred t=224571 class=Stationary p=0.834
+ 224.18  # pred t=225555 class=Stationary p=0.834
+ 225.16  # pred t=226538 class=Stationary p=0.835
+ 226.14  # pred t=227521 class=Stationary p=0.835
+ 227.12  # pred t=228505 class=Stationary p=0.835
+ 227.77  # rate=27.400 Hz windows=187 missed=657
+ 228.09  # pred t=229488 class=Stationary p=0.835
+ 229.07  # pred t=230472 class=Stationary p=0.835
+ 230.05  # pred t=231455 class=Stationary p=0.834
+ 231.03  # pred t=232439 class=Stationary p=0.834
+ 232.00  # pred t=233422 class=Stationary p=0.834
+ 232.74  # rate=27.400 Hz windows=192 missed=657
+ 232.98  # pred t=234406 class=Stationary p=0.834
+ 232.98  # steps S 0
+ 233.96  # pred t=235389 class=Stationary p=0.834
+ 234.94  # pred t=236373 class=Stationary p=0.835
+ 235.91  # pred t=237356 class=Stationary p=0.834
+ 236.89  # pred t=238340 class=Stationary p=0.834
+ 237.71  # rate=27.400 Hz windows=197 missed=657
+ 237.87  # pred t=239324 class=Stationary p=0.834
+ 238.85  # pred t=240307 class=Stationary p=0.835
+ 239.82  # pred t=241291 class=Stationary p=0.835
+ 247.78  # at> AT
+ 247.78  # at< (тишина)   <-- таймаут
+ 247.78  # rate=5.819 Hz windows=200 missed=657
+ 249.74  # pred t=251274 class=Stationary p=0.780
+ 249.75  # steps S 0
+ 250.72  # pred t=252257 class=Stationary p=0.835
+ 251.70  # pred t=253241 class=Stationary p=0.835
+ 252.68  # pred t=254224 class=Stationary p=0.835
+ 252.75  # rate=27.600 Hz windows=204 missed=876
+ 253.65  # pred t=255208 class=Stationary p=0.835
+ 254.63  # pred t=256191 class=Stationary p=0.835
+ 255.61  # pred t=257175 class=Stationary p=0.835
+ 256.59  # pred t=258158 class=Stationary p=0.834
+ 257.56  # pred t=259142 class=Stationary p=0.834
+ 257.72  # rate=27.400 Hz windows=209 missed=876
+ 258.54  # pred t=260125 class=Stationary p=0.835
+ 259.52  # pred t=261109 class=Stationary p=0.834
+ 260.50  # pred t=262092 class=Stationary p=0.835
+ 260.50  # steps S 0
+ 261.47  # pred t=263075 class=Stationary p=0.835
+ 262.45  # pred t=264059 class=Stationary p=0.835
+ 262.69  # rate=27.400 Hz windows=214 missed=876
+ 263.43  # pred t=265042 class=Stationary p=0.834
+ 264.41  # pred t=266026 class=Stationary p=0.834
+ 265.38  # pred t=267009 class=Stationary p=0.835
+ 266.36  # pred t=267993 class=Stationary p=0.835
+ 267.34  # pred t=268976 class=Stationary p=0.835
+ 267.66  # rate=27.600 Hz windows=219 missed=876
+ 268.32  # pred t=269959 class=Stationary p=0.835
+ 269.29  # pred t=270943 class=Stationary p=0.835
+ 270.27  # pred t=271926 class=Stationary p=0.834
+ 271.25  # pred t=272910 class=Stationary p=0.834
+ 271.25  # steps S 0
+ 272.23  # pred t=273893 class=Stationary p=0.834
+ 272.63  # rate=27.400 Hz windows=224 missed=876
+ 273.20  # pred t=274877 class=Stationary p=0.834
+ 274.18  # pred t=275860 class=Stationary p=0.834
+ 275.16  # pred t=276844 class=Stationary p=0.834
+ 276.14  # pred t=277827 class=Stationary p=0.835
+ 277.11  # pred t=278811 class=Stationary p=0.835
+ 277.60  # rate=27.400 Hz windows=229 missed=876
+ 278.09  # pred t=279794 class=Stationary p=0.835
+ 279.07  # pred t=280778 class=Stationary p=0.835
+ 280.05  # pred t=281761 class=Stationary p=0.834
+ 281.02  # pred t=282744 class=Stationary p=0.835
+ 282.00  # pred t=283728 class=Stationary p=0.835
+ 282.00  # steps S 0
+ 282.57  # rate=27.600 Hz windows=234 missed=876
+ 282.98  # pred t=284711 class=Stationary p=0.835
+ 283.96  # pred t=285694 class=Stationary p=0.835
+ 284.93  # pred t=286678 class=Stationary p=0.835
+ 285.91  # pred t=287661 class=Stationary p=0.835
+ 286.89  # pred t=288645 class=Stationary p=0.835
+ 287.54  # rate=27.400 Hz windows=239 missed=876
+ 287.87  # pred t=289628 class=Stationary p=0.834
+ 288.84  # pred t=290611 class=Stationary p=0.835
+ 289.82  # pred t=291595 class=Stationary p=0.835
+ 290.80  # pred t=292578 class=Stationary p=0.835
+ 291.78  # pred t=293562 class=Stationary p=0.835
+ 292.51  # rate=27.400 Hz windows=244 missed=876
+ 292.75  # pred t=294545 class=Stationary p=0.835
+ 292.76  # steps S 0
+ 293.73  # pred t=295529 class=Stationary p=0.835
+ 294.71  # pred t=296512 class=Stationary p=0.835
+ 295.69  # pred t=297495 class=Stationary p=0.835
+ 296.66  # pred t=298479 class=Stationary p=0.835
+ 297.48  # rate=27.400 Hz windows=249 missed=876
+ 297.64  # pred t=299462 class=Stationary p=0.834
+ 298.62  # pred t=300446 class=Stationary p=0.835
+ 299.60  # pred t=301429 class=Stationary p=0.835
+ 307.55  # at> AT
+ 307.55  # at< (тишина)   <-- таймаут
+ 307.56  # rate=5.819 Hz windows=252 missed=876
+ 309.52  # pred t=311412 class=Stationary p=0.781
+ 309.52  # steps S 0
+ 310.49  # pred t=312395 class=Stationary p=0.834
+ 311.47  # pred t=313378 class=Stationary p=0.835
+ 312.45  # pred t=314362 class=Stationary p=0.835
+ 312.53  # rate=27.600 Hz windows=256 missed=1095
+ 313.43  # pred t=315345 class=Stationary p=0.835
+ 314.40  # pred t=316329 class=Stationary p=0.835
+ 315.38  # pred t=317312 class=Stationary p=0.835
+ 316.36  # pred t=318295 class=Stationary p=0.835
+ 317.34  # pred t=319279 class=Stationary p=0.835
+ 317.50  # rate=27.400 Hz windows=261 missed=1095
+ 318.31  # pred t=320262 class=Stationary p=0.835
+ 319.29  # pred t=321245 class=Stationary p=0.835
+ 320.27  # pred t=322229 class=Stationary p=0.835
+ 320.27  # steps S 0
+ 321.25  # pred t=323212 class=Stationary p=0.835
+ 322.22  # pred t=324196 class=Stationary p=0.835
+ 322.47  # rate=27.594 Hz windows=266 missed=1095
+ 323.20  # pred t=325179 class=Stationary p=0.835
+ 324.18  # pred t=326162 class=Stationary p=0.835
+ 325.16  # pred t=327146 class=Stationary p=0.835
+ 326.13  # pred t=328129 class=Stationary p=0.834
+ 327.11  # pred t=329113 class=Stationary p=0.835
+ 327.44  # rate=27.400 Hz windows=271 missed=1095
+ 328.09  # pred t=330096 class=Stationary p=0.835
+ 329.07  # pred t=331079 class=Stationary p=0.834
+ 330.04  # pred t=332063 class=Stationary p=0.834

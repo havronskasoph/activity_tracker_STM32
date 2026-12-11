@@ -230,7 +230,7 @@ python -m validation.scripts.calib_offline          # вплив на метри
 **Кабель** (`HAR_OUT_STLINK`) — дані йдуть у віртуальний COM-порт ST-Link,
 дивитися через `python tools/watch.py`. Це робочий режим за замовчуванням.
 
-**Bluetooth LE**: the firmware can send predictions over the built-in STM32WB5MMG while keeping USB serial output. See [firmware/BLE_SETUP.md](firmware/BLE_SETUP.md) for required module firmware, UUIDs, and hardware verification. Measured on the board on 11 December 2026: the channel comes up with encryption (`# ble=ok step=0`) and predictions reach the radio; what is still unproven is that the link is actually encrypted — that needs an unpaired phone with a BLE scanner.
+**Bluetooth LE**: the firmware can send predictions over the built-in STM32WB5MMG while keeping USB serial output. See [firmware/BLE_SETUP.md](firmware/BLE_SETUP.md) for required module firmware, UUIDs, and hardware verification. Measured on the board on 11 December 2026: the channel comes up with encryption (`# ble=ok step=0`), predictions reach the radio, and the link was proven encrypted with an unpaired iPhone — the characteristic's value stayed unreadable until pairing, which was triggered by the read itself.
 
 **Зовнішній модуль** (`HAR_OUT_UART4`) — запасний шлях, якщо з вбудованим не
 складеться: HC-05 або HM-10 на ніжки PC10/PC11, 115200. Для ноутбука він
@@ -258,10 +258,16 @@ python -m validation.scripts.calib_offline          # вплив на метри
 | калібрування | 2294 мс, повторюваність нахилу 0.046° на чотирьох запусках |
 | BLE із шифруванням | піднімається, `# ble=ok step=0` |
 
-**Що ще не зроблено:** не доведено, що канал BLE справді зашифрований — `OK`
-від модуля означає лише, що він розібрав команду. Потрібен непарений телефон
-із BLE-сканером. І калібрування не підтверджене на даних: модель навчена на
-невирівняних вікнах, порядок перевірки — у [validation/README.md](validation/README.md).
+**Шифрування BLE перевірене на залізі 11.12.2026** непареним iPhone із
+nRF Connect: телефон підключився і 85 секунд бачив лише перелік
+характеристик без значень, а парування сталося рівно в момент натискання
+Read — незахищена характеристика парування не вимагала б. Лог:
+[ble_encryption_proof.log](validation/board_logs/ble_encryption_proof.log).
+Межа цього захисту: режим Just Works дає шифрування від пасивного
+прослуховування, але не автентифікацію від активного втручання.
+
+**Що ще не зроблено:** вебдодаток через Web Bluetooth на справжній платі
+наскрізно ще не ганяли.
 
 Перевірки, метрики, графіки — у теці [validation/](validation/); обґрунтування
 вибору моделі — у звіті `model_selection_report.pdf`, який генерується командою

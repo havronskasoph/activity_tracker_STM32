@@ -105,9 +105,37 @@ security commands and the encrypted characteristic:
 # ble=ok step=0 soft=0x00
 ```
 
-Log: `validation/board_logs/selftest_release.log`. **Still unproven:** that the
-link is actually encrypted. `OK` means only that the module parsed the command.
-Connect an unpaired phone with a BLE scanner — it must not receive predictions.
+Log: `validation/board_logs/selftest_release.log`. `OK` means only that the
+module parsed the command, so this on its own proves nothing about the air
+link — that was checked separately, see "The link really is encrypted" below.
+
+### The link really is encrypted
+
+Checked with an unpaired iPhone running nRF Connect, against the board with
+`HAR_BLE_SECURITY 1`. Log: `validation/board_logs/ble_encryption_proof.log`.
+
+```
+151.42  # at< <BLE_EVT_CONN=1        phone connected
+236.44  # at< <BLE_EVT_PAIRING=0,0   pairing, at the moment of Read
+```
+
+The timing is the proof. The phone connected at 151 s and spent 85 seconds
+browsing services with no pairing; the characteristic's value stayed hidden
+and only `Read, Notify` was listed. Pairing happened the instant Read was
+pressed, and only then did the value arrive (`1 0.835 236825`). An open
+characteristic would never have triggered pairing.
+
+No prompt appeared on the phone, which is expected rather than a problem:
+`AT+BLE_IO_CAPA=3` declares no input and no output, so the pairing is Just
+Works and needs no user interaction. That also bounds the strength of this
+protection — Just Works gives encryption against passive eavesdropping, not
+authentication against an active man-in-the-middle. Raising that would need
+a display or a fixed passkey on the module, which this hardware does not
+expose.
+
+To repeat the test, first remove `Spokiy` from the phone's saved Bluetooth
+devices; otherwise it reconnects with the stored key and the read succeeds
+without any new pairing, proving nothing.
 
 ## Protocol
 
@@ -325,11 +353,28 @@ returned `step=1`. Neither the module's `BOOT0` nor its `NRST` is wired to the
 host, so there is nothing else to pull.
 
 The firmware therefore does two things instead. It retries bring-up once with
-a long pulse at boot, and then at most `HAR_BLE_REVIVE_TRIES` (5) times, once a
+a long pulse at boot, and then at most `HAR_BLE_REVIVE_TRIES` (2) times, once a
 minute, in case the module is merely asleep rather than crashed. And when BLE
 is down it stops talking to the module entirely, which restores the full
-27.4 Hz sampling rate — measured: with BLE dead the rate returns to 27.4 Hz and
-`missed` stops growing, so a dead radio never degrades the classification.
+27.4 Hz sampling rate.
+
+**Each revive attempt costs 8.0 s of sampling, and that was previously
+understated here.** Measured on a genuinely crashed module
+(`validation/board_logs/revive_cost.log`): between attempts the rate is a clean
+27.4-27.6 Hz and `missed` does not grow, but every attempt loses exactly 219
+samples at 27.4 Hz — 5 s of low pulse, 2 s of module boot, 1 s of AT timeout,
+all blocking delays in the main loop. A 219-sample gap is an order of magnitude
+beyond `HAR_MAX_GAP_SAMPLES` (14), so interpolation cannot fill it and those
+windows are lost to the classifier. With the former five attempts that was
+1095 samples = 40 s of data in the first five minutes; the count is now 2, so
+it is 16 s. The earlier claim that a dead radio "never degrades the
+classification" holds only between attempts, not during them.
+
+Removing the attempts altogether would cost nothing that has ever been
+observed to work, but two are kept for the case where the module is asleep
+rather than crashed, which no pulse length has yet been shown to distinguish.
+Making the sequence non-blocking would remove the hole entirely; it is not
+done, because the bring-up path cannot be tested while the module is silent.
 
 If the board is ever found silent on BLE with `# ble=fail step=1` on the cable,
 the remedy is to remove power and reapply it. Nothing in software will do it.
@@ -375,9 +420,9 @@ Verified (logs in `validation/board_logs/`):
 | delivery to the module | every `AT+BLE_NOTIF_VAL` answered `OK` |
 | disconnect/reconnect, long run | 11-minute soak, `board_2026-11-18_ble_soak.log` — but with the **open** characteristic, before security was added |
 | inference timing | 7.42 ms of a 984 ms window step |
+| the link really is encrypted | proven 11 December 2026, see below |
 
-**Still unproven:** that the link is actually encrypted (needs an unpaired
-phone with a BLE scanner), and the website's Web Bluetooth flow against the
+**Still unproven:** the website's Web Bluetooth flow against the
 real board — nobody has run it end to end yet. Reconnect behaviour should also
 be re-checked now that the characteristic requires pairing. For iPhone, ST BLE
 Toolbox can inspect notifications, but the website's Web Bluetooth flow needs a

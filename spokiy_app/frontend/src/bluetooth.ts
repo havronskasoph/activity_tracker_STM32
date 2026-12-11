@@ -48,9 +48,36 @@ export async function pairDevice(
   }
 }
 
-// The firmware sends each prediction as a CRLF-terminated line, split across
-// notifications of at most 18 bytes, so payloads are accumulated until a "\n"
-// arrives before parsing. See firmware/BLE_SETUP.md.
+// The firmware ends each line with a bare "\n", not CRLF — decoded from the
+// board: 0x3120302e38333520323336383235 0A is "1 0.835 236825\n". Lines are
+// split across notifications of at most 18 bytes (HAR_BLE_CHUNK_SIZE), so a
+// short prediction arrives whole but a long one does not: once the tick passes
+// 10 digits the line is 19 bytes and comes in two. Payloads are therefore
+// accumulated until a "\n" arrives. See firmware/BLE_SETUP.md.
+// Windows answers a GATT operation issued too soon after the connection with
+// "Connection already in progress" / "Operation already in progress". It is a
+// race, not a refusal: the WinRT session is still settling while Chrome already
+// hands the request over. Retrying a few times costs nothing and removes a
+// failure that looked like a security problem but is not one.
+const TRANSIENT = /already in progress|gatt operation in progress|device is busy/i;
+
+const describe = (e: unknown) =>
+  e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+
+async function retrying<T>(run: () => Promise<T>, attempts = 4, stepMs = 350): Promise<T> {
+  let last: unknown;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await run();
+    } catch (error) {
+      last = error;
+      if (!TRANSIENT.test(describe(error))) throw error;
+      await new Promise((done) => setTimeout(done, stepMs * (i + 1)));
+    }
+  }
+  throw last;
+}
+
 export async function subscribePredictions(
   device: BluetoothDevice,
   serviceUuid: string,
@@ -66,14 +93,20 @@ export async function subscribePredictions(
   if (!device.gatt?.connected) throw new Error("Bluetooth device is not connected.");
   const service = await device.gatt.getPrimaryService(serviceUuid);
   const characteristic = await service.getCharacteristic(characteristicUuid);
-  // The board only serves this characteristic over an encrypted link. Reading it
-  // first makes the system pair before notifications are turned on.
+  // The board only serves this characteristic over an encrypted link, so the
+  // read is here to make the system pair before notifications are turned on.
+  //
+  // A failed read is NOT fatal on its own. Browsers differ in what they allow:
+  // on Windows the pairing is done by the operating system and Chrome may
+  // refuse the read while still delivering notifications. Aborting here would
+  // throw away a connection that works. The error is kept and only reported if
+  // the subscription fails too — and then it is reported verbatim, because
+  // replacing it with a guess about pairing hides the real cause.
+  let readError = "";
   try {
-    await characteristic.readValue?.();
-  } catch {
-    throw new Error(
-      "Could not open a secure connection. Pair “Spokiy” in the system Bluetooth settings, then connect again.",
-    );
+    if (characteristic.readValue) await retrying(() => characteristic.readValue!());
+  } catch (cause) {
+    readError = describe(cause);
   }
   const decoder = new TextDecoder();
   let pending = "";
@@ -95,10 +128,24 @@ export async function subscribePredictions(
   };
   characteristic.addEventListener("characteristicvaluechanged", listener);
   try {
-    await characteristic.startNotifications();
+    await retrying(() => characteristic.startNotifications());
   } catch (error) {
     characteristic.removeEventListener("characteristicvaluechanged", listener);
-    throw error;
+    const subscribeError = describe(error);
+    const both = [readError, subscribeError].filter(Boolean).join(" / ");
+    // The board serves this characteristic only over an encrypted link, and on
+    // Windows the browser cannot start pairing itself — the operating system
+    // has to do it. "Not paired" therefore means a missing system bond, not a
+    // broken board, and the user needs the system step, not a retry.
+    throw new Error(
+      /not paired|insufficient (authentication|encryption)|security/i.test(both)
+        ? "The board allows this data only over an encrypted link, and the browser "
+          + "cannot pair on its own. Open Windows Settings → Bluetooth, remove "
+          + "“Spokiy” if it is listed, add it again with “Add device "
+          + "→ Bluetooth”, and then connect here. "
+          + `(${both})`
+        : `Could not subscribe to the board (${both}).`,
+    );
   }
   let stopped = false;
   return () => {

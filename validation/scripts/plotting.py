@@ -135,9 +135,9 @@ def f1_vs_macc(cmp: dict) -> Path:
 
 
 # ── 4. Матриця помилок обраної моделі ────────────────────────────────────────
-def confusion_chosen(cmp: dict) -> Path:
-    m = cmp["models"][C.CHOSEN]
-    cm = np.asarray(m["test"]["confusion_matrix"], dtype=float)
+def _confusion(cm, title: str, name: str, subtitle: str = "") -> Path:
+    """Спільне тіло для всіх матриць помилок: нормування по рядку, та сама шкала."""
+    cm = np.asarray(cm, dtype=float)
     norm = cm / cm.sum(axis=1, keepdims=True) * 100
     fig, ax = plt.subplots(figsize=(6.4, 5.4))
     im = ax.imshow(norm, cmap=SEQ, vmin=0, vmax=100)
@@ -152,10 +152,19 @@ def confusion_chosen(cmp: dict) -> Path:
     cb = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
     cb.set_label("% від класу (recall)", color=C.INK_MUTED)
     cb.outline.set_visible(False)
-    ax.set_title(f'Матриця помилок: {m["label"]}, test', color=C.INK, loc="left", pad=12)
+    ax.set_title(title, color=C.INK, loc="left", pad=24 if subtitle else 12)
+    if subtitle:
+        ax.text(0, 1.03, subtitle, transform=ax.transAxes, fontsize=9, color=C.INK_MUTED)
     for s in ax.spines.values():
         s.set_visible(False)
-    return _save(fig, "confusion_chosen.png")
+    return _save(fig, name)
+
+
+def confusion_chosen(cmp: dict) -> Path:
+    m = cmp["models"][C.CHOSEN]
+    return _confusion(m["test"]["confusion_matrix"],
+                      f'Матриця помилок: {m["label"]}, test',
+                      "confusion_chosen.png")
 
 
 # ── 5. macro-F1 по учасниках ─────────────────────────────────────────────────
@@ -352,3 +361,83 @@ def board_inference(i: dict, debug_ms: float | None = None) -> Path:
     ax.text(0, 1.02, f'{i["ms_avg"]:.1f} мс = {i["budget_used_frac"]*100:.1f} % бюджету',
             transform=ax.transAxes, fontsize=9, color=C.INK_MUTED)
     return _save(fig, "board_inference_time.png")
+
+
+# ── 12. Калібрування орієнтації ──────────────────────────────────────────────
+# Тут серії — не моделі, а два стани однієї моделі, тож закріплення кольору за
+# моделлю не діє. Синій (слот 1) лишається «як було», зелений (слот 3) —
+# «з калібруванням»; пара 1-3 валідована в validate_palette.js.
+CALIB_OFF = C.SERIES["27hz"]
+CALIB_ON = C.SERIES["104hz"]
+BOARD_EST = "first+gyro_bias"  # рівно те, що робить прошивка
+
+
+def _calib_board(cal: dict) -> dict:
+    return cal["variants"]["still_stationary"]["estimators"][BOARD_EST]
+
+
+def calib_confusion(cal: dict) -> Path:
+    """Матриця помилок у тому вигляді, в якому її дає пристрій, а не гола модель."""
+    b = _calib_board(cal)
+    return _confusion(
+        b["confusion_matrix"],
+        "Матриця помилок з калібруванням: 27.45 Гц, test",
+        "calib_confusion.png",
+        subtitle=f'macro-F1 {b["macro_f1"]:.3f} · accuracy {b["accuracy"]*100:.1f} % · '
+                 f'{cal["baseline"]["n_windows"]} вікон',
+    )
+
+
+def calib_f1_per_class(cal: dict) -> Path:
+    """Що саме калібрування полагодило: по класах, до і після."""
+    base, b = cal["baseline"], _calib_board(cal)
+    groups = C.CLASS_NAMES + ["macro-F1"]
+    vals = {
+        "off": [base["f1_per_class"][c] for c in C.CLASS_NAMES] + [base["macro_f1"]],
+        "on": [b["f1_per_class"][c] for c in C.CLASS_NAMES] + [b["macro_f1"]],
+    }
+    fig, ax = plt.subplots(figsize=(9, 4.4))
+    _bars(ax, groups, ["off", "on"], vals,
+          {"off": CALIB_OFF, "on": CALIB_ON},
+          {"off": "без калібрування", "on": "з калібруванням (як на платі)"})
+    _finish(ax, "F1 по класах: вплив калібрування орієнтації", "F1", 1.08)
+    ax.legend(ncols=2, loc="upper center", bbox_to_anchor=(0.5, -0.08))
+    ax.axvline(len(C.CLASS_NAMES) - 0.5, color=C.GRID, lw=0.9, zorder=0)
+    ax.annotate("Walking↔Stairs лишається\nголовною слабкістю",
+                xy=(2, 0.55), xytext=(2, 0.84), fontsize=8.5, color=C.INK_MUTED,
+                ha="center",
+                arrowprops=dict(arrowstyle="->", color=C.INK_MUTED, lw=0.9,
+                                shrinkA=2, shrinkB=4))
+    return _save(fig, "calib_f1_per_class.png")
+
+
+def calib_pose(cal: dict) -> Path:
+    """Ціна пози: та сама поправка, оцінена не в тій позі, коштує дорожче, ніж дає."""
+    base = cal["baseline"]["macro_f1"]
+    good = _calib_board(cal)["macro_f1"]
+    bad = cal["variants"]["still_any"]["estimators"][BOARD_EST]["macro_f1"]
+    items = [
+        ("без калібрування", base, "#ebeae5"),
+        ("калібрування стоячи\n(протокол)", good, CALIB_ON),
+        ("калібрування в довільній позі\n(порушений протокол)", bad, C.STATUS["FAIL"]),
+    ]
+    fig, ax = plt.subplots(figsize=(7.6, 3.8))
+    for k, (name, v, col) in enumerate(items):
+        ax.barh(k, v, color=col, height=0.5, linewidth=0, zorder=2)
+        ax.text(v + 0.006, k, f"{v:.3f}", va="center", fontsize=9.5, color=C.INK)
+    ax.set_yticks(range(len(items)), [n for n, _, _ in items])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 1.0)
+    ax.set_xlabel("macro-F1 на test")
+    ax.set_title("Калібрування допомагає лише у правильній позі",
+                 color=C.INK, loc="left", pad=26)
+    ax.set_axisbelow(True)
+    ax.xaxis.grid(True)
+    ax.yaxis.grid(False)
+    for s in ("top", "right", "left"):
+        s_ = ax.spines[s]
+        s_.set_visible(False)
+    ax.text(0, 1.04, f"{(good - base) * 100:+.2f} в.п. за протоколом, "
+                     f"{(bad - base) * 100:+.2f} в.п. без нього",
+            transform=ax.transAxes, fontsize=9, color=C.INK_MUTED)
+    return _save(fig, "calib_pose.png")

@@ -122,6 +122,9 @@ def main() -> int:
         plotting.float_vs_int8(q),
         plotting.memory_usage(cmp, q),
         plotting.preprocessing_parity(par),
+        plotting.calib_confusion(cal),
+        plotting.calib_f1_per_class(cal),
+        plotting.calib_pose(cal),
     ]
     if "board_odr.json" in board_files:
         figs.append(plotting.board_odr(board_files["board_odr.json"]))

@@ -61,7 +61,7 @@ def build(out_path: Path | None = None) -> Path:
                 ["Прошивка", "збір із датчика, ФНЧ, вікна, нормалізація, інференс, BLE",
                  "activity_tracker_STM32/firmware"],
                 ["Застосунок", "бекенд FastAPI і сайт, що читає плату через Web Bluetooth",
-                 "activity_tracker_STM32/spokiy_app"],
+                 "github.com/ania-liuklian/spokiy_app"],
                 ["Перевірки", "тести з критеріями, графіки, звіти, логи з плати",
                  "activity_tracker_STM32/validation"],
             ],

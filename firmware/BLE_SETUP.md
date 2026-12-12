@@ -164,7 +164,9 @@ timestamp grows a digit or the format changes.
 | t_ms | milliseconds since the board booted — **not** wall-clock time |
 
 The indices mirror `HAR_CLASS_LIST` in `Core/Inc/har_model_config.h`, and
-`spokiy_app/frontend/src/predictions.ts` keeps the same list in `ACTIVITIES`.
+`frontend/src/predictions.ts` in the
+[spokiy_app](https://github.com/ania-liuklian/spokiy_app) repository keeps the
+same list in `ACTIVITIES`.
 Change one and you must change the other.
 
 The compact form exists because the AT link to the module runs at 9600 baud:
@@ -210,7 +212,8 @@ ST's driver), which is why the AT commands use `3,1`.
    and enable notifications. Wait for an inference window. Disconnect the phone
    before connecting the website.
 4. Run the app and connect in Chrome or Edge on a Bluetooth-capable computer.
-   See `spokiy_app/README.md`.
+   See the README of the
+   [spokiy_app](https://github.com/ania-liuklian/spokiy_app) repository.
 
 ## Measured on hardware, 18 Nov 2026
 
